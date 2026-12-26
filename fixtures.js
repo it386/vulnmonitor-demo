@@ -30,6 +30,7 @@
     if(p==='/api/workspaces')return json([{id:'demo',name:'Demo · sample data',role:'viewer'}]);
     if(p.endsWith('/assets'))return json(assets);
     if(p.endsWith('/discovered-hosts'))return json(['192.168.10.20','192.168.10.21'].map(ip=>({ip,first_seen_at:now,last_seen_at:now})));
+    if(p.endsWith('/discovery-schedules'))return json([]);
     if(p.endsWith('/discovery-policy'))return json({can_edit:false,configured:true,networks:['192.168.10.0/24'],effective_networks:['192.168.10.0/24'],ceiling:[],configuration_invalid:false,interfaces:[],interface_scope:'api_container'});
     if(p.endsWith('/asset-scan-results'))return json(summaries);
     if(p.endsWith('/asset-openvas-risks'))return json([{asset_id:'sample1',latest_id:'ov1',completed_id:'ov1',status:'succeeded',remote_state:'Done',cancel_requested:false,finished_at:now,critical:0,finding_count:2,truncated:false}]);
