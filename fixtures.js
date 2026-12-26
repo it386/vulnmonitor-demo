@@ -8,10 +8,11 @@
     {id:'sample4',name:'Host testowy D',host:'host.example',port:80}
   ];
   const completed=(id,n,critical)=>({id,finished_at:now,database_updated_at:now,os:{ID:'ubuntu',VERSION_ID:'24.04'},scanner_package_count:10,finding_count:n,critical_count:critical});
-  const summaries=[{asset_id:'sample1',latest:{id:'s1',status:'succeeded'},completed:completed('s1',2,1)},{asset_id:'sample2',latest:{id:'s2',status:'succeeded'},completed:completed('s2',1,0)},{asset_id:'sample3',latest:{id:'s3',status:'succeeded'},completed:completed('s3',0,0)}];
+  const summaries=[{asset_id:'sample1',remediation_state:'none',latest:{id:'s1',status:'succeeded'},completed:completed('s1',2,1)},{asset_id:'sample2',remediation_state:'none',latest:{id:'s2',status:'succeeded'},completed:completed('s2',1,0)},{asset_id:'sample3',remediation_state:'blocked',latest:{id:'s3',status:'succeeded'},completed:completed('s3',0,0)}];
   const criticalFinding={id:'CVE-2099-1000',evidence_index:0,package:'example-package',installed:'1.0',fixed:'1.1',severity:'CRITICAL'};
   const highFinding={id:'CVE-2099-1001',evidence_index:1,package:'example-package',installed:'1.0',fixed:'1.2',severity:'HIGH'};
   const plan={id:'example-plan',status:'reviewed',proposal:{cve:'CVE-2099-1000',package:'example-package',observed_version:'1.0',scanner_fixed_version:'1.1',distribution:'ubuntu',release:'24.04'},simulation_status:'succeeded',simulation_result:{candidate:'1.1'},approval:{id:'example-approval',status:'recorded',candidate:'1.1',approved_at:now,expires_at:new Date(Date.now()+300000).toISOString(),preflight_status:'succeeded',apply_status:'succeeded',verification_scan_id:'example-verification',verification_status:'not_reported'}};
+  const incident={...plan,id:'example-incident-plan',proposal:{...plan.proposal,cve:'CVE-2099-1004'},approval:{...plan.approval,id:'example-incident-approval',apply_status:'unknown',execution_id:'demo-execution',verification_scan_id:'example-diagnostic',verification_status:'diagnostic_candidate_seen'}};
   const svc={identity:{vendor:'example',product:'example-service',version:'1.0'},findings:[{id:'CVE-2099-1002',match:'version_match',cvss:8.1,epss:0.2,known_exploited:true,description:'Example only / Przykład',nvd_url:'https://example.invalid'},{id:'CVE-2099-1003',match:'version_match',cvss:5.0,epss:null,known_exploited:false,description:'Example only / Przykład',nvd_url:'https://example.invalid'}],nvd_history_complete:true};
   const json=(body,status=200)=>Promise.resolve(new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}}));
   window.fetch=(input,init={})=>{
@@ -25,7 +26,7 @@
     if(p.endsWith('/asset-service-risks')||p.endsWith('/asset-openvas-risks')||p.endsWith('/scans'))return json([]);
     if(p.endsWith('/notifications'))return json({items:[{id:'demo-notice',asset_name:assets[0].name,source:'linux',event_type:'initial_findings',severity:'CRITICAL',created_at:now,read_at:null,payload:{new_count:1,escalated_count:0}}],unread:1,next_offset:null});
     if(p.endsWith('/findings')){const items=p.includes('/s1/')?[criticalFinding,highFinding]:p.includes('/s2/')?[highFinding]:[];return json({items:items.slice(0,Number(url.searchParams.get('limit')||50)),total:items.length,offset:0,next_offset:null})}
-    if(p.endsWith('/remediation-plans'))return json({simulation_enabled:true,preflight_enabled:true,apply_enabled:false,next_offset:null,items:p.includes('/sample1/')?[plan]:[]});
+    if(p.endsWith('/remediation-plans'))return json({simulation_enabled:true,preflight_enabled:true,apply_enabled:false,remediation_state:p.includes('/sample3/')?'blocked':'none',next_offset:null,items:p.includes('/sample1/')?[plan]:p.includes('/sample3/')?[incident]:[]});
     if(p.endsWith('/service-identity'))return json(p.includes('/sample1/')?svc:{identity:null,findings:[]});
     if(p.endsWith('/service-probe'))return json({job:null,matches:null});
     if(p.endsWith('/approvals'))return json({items:[],next_offset:null});
