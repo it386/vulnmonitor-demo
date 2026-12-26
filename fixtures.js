@@ -28,10 +28,11 @@
     if(p==='/api/setup/status')return json({required:false});
     if(p==='/api/workspaces')return json([{id:'demo',name:'Demo · sample data',role:'viewer'}]);
     if(p.endsWith('/assets'))return json(assets);
+    if(p.endsWith('/discovered-hosts'))return json(['192.168.10.20','192.168.10.21'].map(ip=>({ip,first_seen_at:now,last_seen_at:now})));
     if(p.endsWith('/discovery-policy'))return json({can_edit:false,configured:true,networks:['192.168.10.0/24'],effective_networks:['192.168.10.0/24'],ceiling:[],configuration_invalid:false,interfaces:[],interface_scope:'api_container'});
     if(p.endsWith('/asset-scan-results'))return json(summaries);
     if(p.endsWith('/asset-openvas-risks'))return json([{asset_id:'sample1',latest_id:'ov1',completed_id:'ov1',status:'succeeded',remote_state:'Done',cancel_requested:false,finished_at:now,critical:0,finding_count:2,truncated:false}]);
-    if(p.endsWith('/scans')&&url.searchParams.get('kind')==='discovery')return json([{id:'demo-discovery',kind:'discovery',target:'192.168.10.0/24',status:'succeeded',created_at:now,finished_at:now,result:{hosts:[{ip:'192.168.10.20',state:'up'}]}}]);
+    if(p.endsWith('/scans')&&url.searchParams.get('kind')==='discovery')return json([{id:'demo-discovery',kind:'discovery',target:'192.168.10.0/24',status:'succeeded',created_at:now,finished_at:now,result:{hosts:[{ip:'192.168.10.20',state:'up'},{ip:'192.168.10.21',state:'up'}]}}]);
     if(p.endsWith('/asset-service-risks')||p.endsWith('/scans'))return json([]);
     if(p.endsWith('/notifications'))return json({items:[{id:'demo-notice',asset_name:assets[0].name,source:'linux',event_type:'initial_findings',severity:'CRITICAL',created_at:now,read_at:null,payload:{new_count:1,escalated_count:0}}],unread:1,next_offset:null});
     if(p.endsWith('/openvas-scan/ov1/prioritized-findings')){const items=url.searchParams.get('only_kev')==='true'?networkPriority.filter(x=>x.kev===true):networkPriority;const offset=Number(url.searchParams.get('offset')||0);return json({items:items.slice(offset,offset+25),total:items.length,observation_count:networkObservations.length,next_offset:offset+25<items.length?offset+25:null,catalog_freshness:{nvd:true,kev:true,epss:true},truncated:false})}
