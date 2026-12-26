@@ -28,6 +28,7 @@
     if(p.endsWith('/findings')){const items=p.includes('/s1/')?[criticalFinding,highFinding]:p.includes('/s2/')?[highFinding]:[];return json({items:items.slice(0,Number(url.searchParams.get('limit')||50)),total:items.length,offset:0,next_offset:null})}
     if(p.endsWith('/remediation-plans'))return json({simulation_enabled:true,preflight_enabled:true,apply_enabled:false,remediation_state:p.includes('/sample3/')?'blocked':'none',next_offset:null,items:p.includes('/sample1/')?[plan]:p.includes('/sample3/')?[incident]:[]});
     if(p.endsWith('/service-identity'))return json(p.includes('/sample1/')?svc:{identity:null,findings:[]});
+    if(p.endsWith('/service-schedule'))return json({enabled:false,interval_hours:24,scheme:null,pinned_ip:null,next_run_at:null,paused_reason:null});
     if(p.endsWith('/service-probe'))return json({job:null,matches:null});
     if(p.endsWith('/approvals'))return json({items:[],next_offset:null});
     if(p.endsWith('/openvas-diagnostics'))return json({enabled:true,state:'reported',checked_at:new Date().toISOString(),report:{manager_version:'22.7',metadata_complete:false,feeds:[{type:'NVT',version:'209901010000',state:'syncing'},{type:'CERT',version:'209901010000',state:'version_reported'},{type:'SCAP',version:null,state:'unknown'},{type:'GVMD_DATA',version:'209901010000',state:'version_reported'}],configuration:{visible:true,scan_usage_reported:true,nvt_count:42},scanner:{visible:true,operational_status:'not_checked'}}});
