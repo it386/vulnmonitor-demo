@@ -5,6 +5,7 @@
     {id:'sample1',name:'Serwer testowy A',host:'192.0.2.10',port:443},
     {id:'sample2',name:'Serwer testowy B',host:'100.100.10.1',port:22},
     {id:'sample3',name:'Węzeł testowy C',host:'192.168.10.20',port:443},
+    {id:'sample3-extra',name:'Węzeł testowy C',host:'192.168.10.20',port:8080},
     {id:'sample4',name:'Host testowy D',host:'host.example',port:80}
   ];
   const completed=(id,n,critical)=>({id,finished_at:now,database_updated_at:now,os:{ID:'ubuntu',VERSION_ID:'24.04'},scanner_package_count:10,finding_count:n,critical_count:critical});
