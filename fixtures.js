@@ -31,7 +31,8 @@
     if(p.endsWith('/service-probe'))return json({job:null,matches:null});
     if(p.endsWith('/approvals'))return json({items:[],next_offset:null});
     if(p.endsWith('/openvas-diagnostics'))return json({enabled:true,state:'reported',checked_at:new Date().toISOString(),report:{manager_version:'22.7',metadata_complete:false,feeds:[{type:'NVT',version:'209901010000',state:'syncing'},{type:'CERT',version:'209901010000',state:'version_reported'},{type:'SCAP',version:null,state:'unknown'},{type:'GVMD_DATA',version:'209901010000',state:'version_reported'}],configuration:{visible:true,scan_usage_reported:true,nvt_count:42},scanner:{visible:true,operational_status:'not_checked'}}});
-    if(p.endsWith('/openvas-scan'))return json({enabled:false,scope_allowed:false,job:null});
+    if(p.endsWith('/openvas-schedule'))return json({profile_enabled:true,schedule:p.includes('/sample1/')?{enabled:true,interval_hours:24,next_run_at:new Date(Date.now()+300000).toISOString(),paused_reason:'waiting_for_metadata'}:null});
+    if(p.endsWith('/openvas-scan'))return json({enabled:true,scope_allowed:p.includes('/sample1/'),job:null});
     return json({detail:'No demo data'},404);
   };
   const banner=()=>{document.getElementById('demo-notice').textContent=document.documentElement.lang==='en'?'DEMO · Sample data only · Read-only · No scans or patches':'DEMO · Wyłącznie dane przykładowe · Tylko do odczytu · Bez skanowania i napraw';};
