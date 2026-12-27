@@ -29,7 +29,7 @@
     if(p==='/api/setup/status')return json({required:false});
     if(p==='/api/workspaces')return json([{id:'demo',name:'Demo · sample data',role:'viewer'}]);
     if(p.endsWith('/assets'))return json(assets);
-    if(p.endsWith('/discovered-hosts'))return json(['192.168.10.20','192.168.10.21'].map(ip=>({ip,first_seen_at:now,last_seen_at:now,service_check:{status:"complete",open_ports:0,closed_ports:30,filtered_ports:2,ports_checked:32}})));
+    if(p.endsWith('/discovered-hosts'))return json(['192.168.10.20','192.168.10.21'].map(ip=>({ip,hostname:ip.endsWith('.21')?'printer.home':'server.home',hostname_source:'ptr',first_seen_at:now,last_seen_at:now,service_check:{status:"complete",open_ports:0,closed_ports:30,filtered_ports:2,ports_checked:32}})));
     if(p.endsWith('/discovery-schedules'))return json([]);
     if(p.endsWith('/discovery-policy'))return json({can_edit:false,configured:true,networks:['192.168.10.0/24'],effective_networks:['192.168.10.0/24'],ceiling:[],configuration_invalid:false,interfaces:[],interface_scope:'api_container'});
     if(p.endsWith('/asset-scan-results'))return json(summaries);
