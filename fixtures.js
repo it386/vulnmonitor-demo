@@ -9,8 +9,9 @@
     {id:'sample4',name:'Host testowy D',host:'host.example',port:80}
   ];
   const exampleUptime=[
-    {asset_id:'sample3',name:'Węzeł testowy C',host:'192.168.10.20',port:443,scheme:'https',state:'up',checked_at:now,latency_ms:22,http_status:200,samples:12,up_samples:11},
-    {asset_id:'sample3-extra',name:'Węzeł testowy C',host:'192.168.10.20',port:8080,scheme:'tcp',state:'down',checked_at:now,latency_ms:null,http_status:null,samples:12,up_samples:10}
+    {asset_id:'sample3',name:'Węzeł testowy C',host:'192.168.10.20',port:443,scheme:'https',state:'up',checked_at:now,latency_ms:22,http_status:200,samples:12,up_samples:11,tls_state:'verified',tls_expires_at:new Date(Date.parse(now)+10*86400000).toISOString()},
+    {asset_id:'sample3-extra',name:'Węzeł testowy C',host:'192.168.10.20',port:8080,scheme:'tcp',state:'down',checked_at:now,latency_ms:null,http_status:null,samples:12,up_samples:10},
+    {asset_id:'sample2',name:'Serwer testowy B',host:'100.100.10.1',port:22,scheme:'tcp',state:'up',checked_at:now,latency_ms:13,http_status:null,samples:12,up_samples:12,pin:'100.100.10.1'}
   ];
   const completed=(id,n,critical)=>({id,finished_at:now,database_updated_at:now,os:{ID:'ubuntu',VERSION_ID:'24.04'},scanner_package_count:10,finding_count:n,critical_count:critical});
   const summaries=[{asset_id:'sample1',remediation_state:'blocked',latest:{id:'s1',status:'succeeded'},completed:completed('s1',2,1)},{asset_id:'sample2',remediation_state:'none',latest:{id:'s2',status:'succeeded'},completed:completed('s2',1,0)},{asset_id:'sample3',remediation_state:'blocked',latest:{id:'s3',status:'succeeded'},completed:completed('s3',0,0)}];
@@ -35,9 +36,9 @@
     if(p.endsWith('/assets'))return json(assets);
     if(p.endsWith('/uptime')&&p.includes('/assets/')){
       const item=exampleUptime.find(x=>p.endsWith('/'+x.asset_id+'/uptime'));
-      return json({scheme:item?.scheme||null,items:item?Array.from({length:12},(_,i)=>({checked_at:new Date(Date.parse(now)-i*300000).toISOString(),state:(item.state==='down'?i<2:i===4)?'down':'up',latency_ms:(item.state==='down'?i<2:i===4)?null:22+i,http_status:item.scheme==='https'?(i===4?503:200):null})):[]});
+      return json({scheme:item?.scheme||null,items:item?Array.from({length:12},(_,i)=>({checked_at:new Date(Date.parse(now)-i*300000).toISOString(),state:(item.state==='down'?i<2:item.scheme==='https'&&i===4)?'down':'up',latency_ms:(item.state==='down'?i<2:item.scheme==='https'&&i===4)?null:(item.latency_ms||22)+i,http_status:item.scheme==='https'?(i===4?503:200):null})):[]});
     }
-    if(p.endsWith('/uptime'))return json({enabled:true,active:true,interval_seconds:300,web:true,networks:['192.168.10.0/24'],available_networks:['192.168.10.0/24'],items:exampleUptime,capped:false,limit:256});
+    if(p.endsWith('/uptime'))return json({enabled:true,active:true,interval_seconds:300,web:true,networks:['192.168.10.0/24'],available_networks:['192.168.10.0/24'],explicit_targets:[{asset_id:'sample2',host:'100.100.10.1',port:22,pin:'100.100.10.1',scheme:'tcp'}],can_configure_explicit:false,items:exampleUptime,capped:false,limit:256});
     if(p.endsWith('/discovered-hosts'))return json(['192.168.10.20','192.168.10.21'].map(ip=>({ip,hostname:ip.endsWith('.21')?'printer.home':'server.home',hostname_source:'ptr',first_seen_at:now,last_seen_at:now,service_check:{status:"complete",open_ports:0,closed_ports:30,filtered_ports:2,ports_checked:32}})));
     if(p.endsWith('/discovery-schedules'))return json([]);
     if(p.endsWith('/discovery-policy'))return json({can_edit:false,configured:true,networks:['192.168.10.0/24'],effective_networks:['192.168.10.0/24'],ceiling:[],configuration_invalid:false,interfaces:[],interface_scope:'api_container'});
